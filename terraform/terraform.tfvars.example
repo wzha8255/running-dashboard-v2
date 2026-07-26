@@ -1,0 +1,13 @@
+# Copy this file to terraform.tfvars and fill in your real values.
+# terraform.tfvars is gitignored — never commit your actual secrets.
+
+project_id           = "christine-dev"
+region               = "australia-southeast1"
+
+strava_client_id     = "YOUR_STRAVA_CLIENT_ID"
+strava_client_secret = "YOUR_STRAVA_CLIENT_SECRET"
+strava_refresh_token = "YOUR_STRAVA_REFRESH_TOKEN"
+strava_athlete_id    = "YOUR_STRAVA_ATHLETE_ID"
+
+# Choose any random string — you'll use this when registering the Strava webhook
+webhook_verify_token = "YOUR_CHOSEN_VERIFY_TOKEN"
