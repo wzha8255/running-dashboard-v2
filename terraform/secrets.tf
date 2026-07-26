@@ -7,7 +7,9 @@
 
 resource "google_secret_manager_secret" "strava_client_id" {
   secret_id = "strava-client-id"
-  replication { auto {} }
+  replication {
+    auto {}
+  }
   depends_on = [google_project_service.apis]
 }
 
@@ -18,7 +20,9 @@ resource "google_secret_manager_secret_version" "strava_client_id" {
 
 resource "google_secret_manager_secret" "strava_client_secret" {
   secret_id = "strava-client-secret"
-  replication { auto {} }
+  replication {
+    auto {}
+  }
   depends_on = [google_project_service.apis]
 }
 
@@ -29,7 +33,9 @@ resource "google_secret_manager_secret_version" "strava_client_secret" {
 
 resource "google_secret_manager_secret" "strava_refresh_token" {
   secret_id = "strava-refresh-token"
-  replication { auto {} }
+  replication {
+    auto {}
+  }
   depends_on = [google_project_service.apis]
 }
 
@@ -42,7 +48,9 @@ resource "google_secret_manager_secret_version" "strava_refresh_token" {
 # during the one-time webhook subscription setup.
 resource "google_secret_manager_secret" "webhook_verify_token" {
   secret_id = "webhook-verify-token"
-  replication { auto {} }
+  replication {
+    auto {}
+  }
   depends_on = [google_project_service.apis]
 }
 

@@ -8,9 +8,9 @@ output "bucket_runs_json_url" {
   value       = "https://storage.googleapis.com/${google_storage_bucket.dashboard_data.name}/runs.json"
 }
 
-output "firebase_hosting_url" {
-  description = "Firebase Hosting URL — where the PWA is served"
-  value       = "https://${google_firebase_hosting_site.dashboard.site_id}.web.app"
+output "vercel_dashboard_url" {
+  description = "Vercel dashboard URL — set after `vercel --prod` deploy from dashboard/ directory"
+  value       = "https://running-dashboard-v2.vercel.app"
 }
 
 output "cloud_run_service_account_email" {

@@ -1,19 +1,15 @@
-# Firebase uses the google-beta provider — Firebase Hosting resources
-# are not yet in the stable google provider.
-
-# Link the Firebase project to the existing GCP project.
-# This is a one-time linkage; a GCP project can only be linked to Firebase once.
-resource "google_firebase_project" "default" {
-  provider   = google-beta
-  project    = var.project_id
-  depends_on = [google_project_service.apis]
-}
-
-# Create the Firebase Hosting site.
-# The site_id becomes the subdomain: <site_id>.web.app and <site_id>.firebaseapp.com
-resource "google_firebase_hosting_site" "dashboard" {
-  provider   = google-beta
-  project    = var.project_id
-  site_id    = "${var.project_id}-dashboard"
-  depends_on = [google_firebase_project.default]
-}
+# Firebase Hosting was considered but removed from this project.
+#
+# The google_firebase_project API returns PERMISSION_DENIED even for project
+# Owners when organisation policies restrict Firebase linking — a known GCP
+# org-policy limitation that can't be worked around without org-admin access.
+#
+# Dashboard hosting decision: Vercel (see ARCHITECTURE.md "Dashboard Hosting"
+# section). Vercel provides the same CDN, HTTPS, and PWA support with zero
+# additional GCP setup. The dashboard.html is deployed to Vercel via
+# `vercel --prod` from the dashboard/ directory.
+#
+# If Firebase Hosting is ever needed in a different GCP project/org:
+#   firebase projects:addfirebase <project-id>
+#   firebase init hosting
+#   firebase deploy --only hosting

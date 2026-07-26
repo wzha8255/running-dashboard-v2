@@ -42,7 +42,7 @@ Data updates within ~2 minutes of finishing a run via event-driven webhooks.
 │                    ↓                                    │
 │         GCS bucket → runs.json updated                  │
 │                    ↓                                    │
-│         Firebase Hosting serves updated dashboard       │
+│         Vercel serves updated dashboard (reads GCS)     │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -58,7 +58,7 @@ Data updates within ~2 minutes of finishing a run via event-driven webhooks.
 | Daily scheduler | Cloud Scheduler | Triggers incremental fetch at 8am weekdays |
 | Weekly scheduler | Cloud Scheduler | Triggers full refresh Sunday 11pm |
 | Data store | Cloud Storage (GCS) | Stores `runs.json` — single source of truth |
-| Dashboard | Firebase Hosting | Serves the PWA to iPhone |
+| Dashboard | Vercel | Serves the PWA to iPhone (fetches runs.json from GCS) |
 | Credentials | Secret Manager | Strava tokens, service account keys |
 
 ---
@@ -142,7 +142,7 @@ running_dashboard_v2.0.0/
 │   ├── dashboard.html       ← loads runs.json dynamically via fetch()
 │   ├── manifest.json        ← PWA identity: name, icon, display mode
 │   ├── sw.js                ← service worker: shell cached, data always fresh
-│   ├── firebase.json        ← cache headers per file type
+│   ├── vercel.json          ← cache headers per file type + root rewrite
 │   └── icons/
 ├── scripts/
 │   └── fetch_runs.py        ← local dev / manual refresh script
@@ -216,11 +216,42 @@ This is the standard pattern for reliable event-driven pipelines at Google scale
 
 ---
 
+## Dashboard Hosting — Vercel
+
+The dashboard (`dashboard.html`) is a static PWA deployed to Vercel. GCP organisation policies blocked Firebase Hosting — Vercel provides equivalent CDN, HTTPS, and service worker support with zero extra GCP configuration.
+
+The dashboard fetches `runs.json` directly from the GCS bucket (public read + CORS already configured in `terraform/storage.tf`). Vercel only serves the static files; all data lives in GCS.
+
+**One-time setup:**
+```bash
+# Install Vercel CLI (once)
+npm install -g vercel
+
+# Deploy (run from dashboard/ directory)
+cd ~/projects/running-dashboard-v2/dashboard
+vercel --prod
+```
+
+Vercel will ask to link to a project — create a new one called `running-dashboard-v2`. After the first deploy, your dashboard is live at `https://running-dashboard-v2.vercel.app`.
+
+**To redeploy after updating dashboard.html:**
+```bash
+cd ~/projects/running-dashboard-v2/dashboard
+vercel --prod
+```
+
+**DATA_URL in dashboard.html** must point to the GCS bucket:
+```
+https://storage.googleapis.com/christine-dev-running-dashboard/runs.json
+```
+
+---
+
 ## Implementation Phases
 
 | Phase | What gets built | Status |
 |---|---|---|
-| 1 — Foundation | Terraform infra, GCS bucket, Firebase Hosting, Secret Manager, updated dashboard + sw.js | 🔨 In progress |
+| 1 — Foundation | Terraform infra (GCS, Secret Manager, IAM) + Vercel hosting config | ✅ Done |
 | 2 — Webhook Receiver | Cloud Run service 1: validate + Pub/Sub publish | ⏳ Next |
 | 3 — Activity Processor | Cloud Run service 2: Pub/Sub subscribe + Strava fetch + GCS upsert | ⏳ Pending |
 | 4 — Cloud Scheduler | Replace Mac cron with Cloud Scheduler (incremental + full refresh) | ⏳ Pending |
