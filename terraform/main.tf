@@ -9,12 +9,13 @@ provider "google" {
 # Note: Firebase APIs removed — dashboard is hosted on Vercel, not Firebase Hosting.
 resource "google_project_service" "apis" {
   for_each = toset([
-    "run.googleapis.com",             # Cloud Run (Phase 2 + 3)
-    "pubsub.googleapis.com",          # Pub/Sub (Phase 2 + 3)
-    "cloudscheduler.googleapis.com",  # Cloud Scheduler (Phase 4)
-    "storage.googleapis.com",         # Cloud Storage — runs.json bucket
-    "secretmanager.googleapis.com",   # Secret Manager — Strava credentials
-    "iam.googleapis.com",             # IAM — service account management
+    "run.googleapis.com",              # Cloud Run (Phase 2 + 3)
+    "pubsub.googleapis.com",           # Pub/Sub (Phase 2 + 3)
+    "cloudscheduler.googleapis.com",   # Cloud Scheduler (Phase 4)
+    "storage.googleapis.com",          # Cloud Storage — runs.json bucket
+    "secretmanager.googleapis.com",    # Secret Manager — Strava credentials
+    "iam.googleapis.com",              # IAM — service account management
+    "artifactregistry.googleapis.com", # Artifact Registry — container images (Phase 5)
   ])
 
   project            = var.project_id

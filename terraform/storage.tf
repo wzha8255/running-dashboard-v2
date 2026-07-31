@@ -22,7 +22,7 @@ resource "google_storage_bucket" "dashboard_data" {
     }
   }
 
-  # CORS: allow the Firebase-hosted dashboard to fetch runs.json directly
+  # CORS: allow the Vercel-hosted dashboard to fetch runs.json directly
   # from the browser without a server-side proxy.
   cors {
     origin          = ["*"]

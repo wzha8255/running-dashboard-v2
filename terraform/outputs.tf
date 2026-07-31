@@ -14,6 +14,21 @@ output "vercel_dashboard_url" {
 }
 
 output "cloud_run_service_account_email" {
-  description = "Service account email — used in cloudrun.tf (Phase 5)"
+  description = "Service account email — used by both Cloud Run services and Cloud Scheduler OIDC"
   value       = google_service_account.cloud_run_sa.email
+}
+
+output "webhook_receiver_url" {
+  description = "Webhook receiver URL — register this with Strava as your webhook callback URL"
+  value       = google_cloud_run_v2_service.webhook_receiver.uri
+}
+
+output "data_processor_url" {
+  description = "Data processor URL — used by Pub/Sub push subscription and Cloud Scheduler"
+  value       = google_cloud_run_v2_service.data_processor.uri
+}
+
+output "artifact_registry_image_base" {
+  description = "Image base path — prefix for docker build/push commands"
+  value       = "${var.region}-docker.pkg.dev/${var.project_id}/running-dashboard"
 }
