@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zhang Wen Christine — Running Dashboard 🌊</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Running" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="theme-color" content="#0d1b2a" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:      #0d1b2a;
+      --navy-mid:  #1a2e42;
+      --navy-card: #162236;
+      --coral:     #ff6b4a;
+      --coral-dim: #cc4f32;
+      --teal:      #3dd6c8;
+      --text:      #e8edf3;
+      --muted:     #8fa3b8;
+      --border:    #243548;
+    }
+
+    body {
+      background: var(--navy);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 3rem;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--navy-mid);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .header-left h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .header-left h1 span { color: var(--coral); }
+    .header-left p { color: var(--muted); font-size: 0.85rem; margin-top: 0.2rem; }
+
+    .header-stats {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+    .stat {
+      text-align: right;
+    }
+    .stat .value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--coral);
+      line-height: 1;
+    }
+    .stat .label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 0.2rem;
+    }
+
+    /* ── Layout ── */
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: var(--navy-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .card h2 {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+
+    /* ── Chart ── */
+    .chart-wrap {
+      position: relative;
+      height: 280px;
+    }
+
+    /* ── Streak ── */
+    .streak-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .streak-item {
+      background: var(--navy-mid);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+    }
+    .streak-item .s-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--coral);
+      line-height: 1;
+    }
+    .streak-item .s-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+    .flame-row {
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+      min-height: 1.8rem;
+    }
+    .flame-row .flame-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.4rem;
+    }
+
+    /* ── Table ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    thead th {
+      text-align: left;
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 0 0.75rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--navy-mid); }
+    tbody td {
+      padding: 0.7rem 0.75rem;
+    }
+    .pace-pill {
+      display: inline-block;
+      background: rgba(61,214,200,0.12);
+      color: var(--teal);
+      border-radius: 99px;
+      padding: 0.15rem 0.6rem;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .dist-val { font-variant-numeric: tabular-nums; }
+
+    /* ── Empty state ── */
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 600px) {
+      header { flex-direction: column; align-items: flex-start; }
+      .header-stats { gap: 1.2rem; }
+      .stat { text-align: left; }
+      .streak-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+<script>window.__RUNS__ = [{"date":"2025-08-27","distance_km":5.15,"duration_seconds":2338,"pace_min_per_km":7.57,"name":"Morning Run"},{"date":"2025-09-01","distance_km":5.67,"duration_seconds":2626,"pace_min_per_km":7.72,"name":"Morning Run"},{"date":"2025-09-02","distance_km":5.53,"duration_seconds":2669,"pace_min_per_km":8.05,"name":"Morning Run"},{"date":"2025-09-04","distance_km":5.28,"duration_seconds":2452,"pace_min_per_km":7.74,"name":"Morning Run"},{"date":"2025-09-05","distance_km":5.36,"duration_seconds":2385,"pace_min_per_km":7.42,"name":"Morning Run"},{"date":"2025-09-08","distance_km":5.37,"duration_seconds":2546,"pace_min_per_km":7.9,"name":"Morning Run"},{"date":"2025-09-09","distance_km":5.21,"duration_seconds":2426,"pace_min_per_km":7.76,"name":"Morning Run"},{"date":"2025-09-12","distance_km":5.12,"duration_seconds":2510,"pace_min_per_km":8.17,"name":"Morning Run"},{"date":"2025-09-15","distance_km":5.15,"duration_seconds":2377,"pace_min_per_km":7.7,"name":"Morning Run"},{"date":"2025-09-16","distance_km":5.2,"duration_seconds":2413,"pace_min_per_km":7.73,"name":"Morning Run"},{"date":"2025-09-17","distance_km":5.19,"duration_seconds":2525,"pace_min_per_km":8.11,"name":"Morning Run"},{"date":"2025-09-18","distance_km":5.16,"duration_seconds":2581,"pace_min_per_km":8.34,"name":"Morning Run"},{"date":"2025-09-22","distance_km":5.26,"duration_seconds":2619,"pace_min_per_km":8.29,"name":"Morning Run"},{"date":"2025-09-23","distance_km":5.34,"duration_seconds":2417,"pace_min_per_km":7.55,"name":"Morning Run"},{"date":"2025-09-25","distance_km":5.2,"duration_seconds":2507,"pace_min_per_km":8.03,"name":"Morning Run"},{"date":"2025-09-26","distance_km":5.2,"duration_seconds":2539,"pace_min_per_km":8.14,"name":"Morning Run"},{"date":"2025-09-29","distance_km":4.64,"duration_seconds":2255,"pace_min_per_km":8.1,"name":"Morning Run"},{"date":"2025-09-30","distance_km":4.59,"duration_seconds":2093,"pace_min_per_km":7.6,"name":"Morning Run"},{"date":"2025-10-02","distance_km":1.48,"duration_seconds":757,"pace_min_per_km":8.51,"name":"Morning Run"},{"date":"2025-10-02","distance_km":5.0,"duration_seconds":2400,"pace_min_per_km":8.0,"name":"Morning Run"},{"date":"2025-10-03","distance_km":5.21,"duration_seconds":2414,"pace_min_per_km":7.72,"name":"Morning Run"},{"date":"2025-10-07","distance_km":5.28,"duration_seconds":2403,"pace_min_per_km":7.59,"name":"Morning Run"},{"date":"2025-10-09","distance_km":4.85,"duration_seconds":2176,"pace_min_per_km":7.47,"name":"Morning Run"},{"date":"2025-10-10","distance_km":5.26,"duration_seconds":2449,"pace_min_per_km":7.77,"name":"Morning Run"},{"date":"2025-10-14","distance_km":5.35,"duration_seconds":2473,"pace_min_per_km":7.7,"name":"Morning Run"},{"date":"2025-10-15","distance_km":5.34,"duration_seconds":2547,"pace_min_per_km":7.95,"name":"Morning Run"},{"date":"2025-10-17","distance_km":5.29,"duration_seconds":2431,"pace_min_per_km":7.66,"name":"Morning Run"},{"date":"2025-10-20","distance_km":5.3,"duration_seconds":2413,"pace_min_per_km":7.58,"name":"Morning Run"},{"date":"2025-10-21","distance_km":5.25,"duration_seconds":2448,"pace_min_per_km":7.77,"name":"Morning Run"},{"date":"2025-10-23","distance_km":5.26,"duration_seconds":2463,"pace_min_per_km":7.8,"name":"Morning Run"},{"date":"2025-10-24","distance_km":5.27,"duration_seconds":2441,"pace_min_per_km":7.72,"name":"Morning Run"},{"date":"2025-10-28","distance_km":5.25,"duration_seconds":2340,"pace_min_per_km":7.43,"name":"Morning Run"},{"date":"2025-10-29","distance_km":5.46,"duration_seconds":2460,"pace_min_per_km":7.51,"name":"Morning Run"},{"date":"2025-10-31","distance_km":6.47,"duration_seconds":2942,"pace_min_per_km":7.58,"name":"Morning Run"},{"date":"2025-11-03","distance_km":5.31,"duration_seconds":2453,"pace_min_per_km":7.7,"name":"Morning Run"},{"date":"2025-11-04","distance_km":5.33,"duration_seconds":2378,"pace_min_per_km":7.43,"name":"Morning Run"},{"date":"2025-11-06","distance_km":5.36,"duration_seconds":2394,"pace_min_per_km":7.44,"name":"Morning Run"},{"date":"2025-11-07","distance_km":5.21,"duration_seconds":2377,"pace_min_per_km":7.61,"name":"Morning Run"},{"date":"2025-11-10","distance_km":3.45,"duration_seconds":1530,"pace_min_per_km":7.38,"name":"Morning Run"},{"date":"2025-11-11","distance_km":5.28,"duration_seconds":2279,"pace_min_per_km":7.2,"name":"Morning Run"},{"date":"2025-11-13","distance_km":5.17,"duration_seconds":2093,"pace_min_per_km":6.74,"name":"Morning Run"},{"date":"2025-11-14","distance_km":5.15,"duration_seconds":2322,"pace_min_per_km":7.51,"name":"Morning Run"},{"date":"2025-11-18","distance_km":5.3,"duration_seconds":2355,"pace_min_per_km":7.41,"name":"Morning Run"},{"date":"2025-11-19","distance_km":5.31,"duration_seconds":2388,"pace_min_per_km":7.5,"name":"Morning Run"},{"date":"2025-11-24","distance_km":5.16,"duration_seconds":2262,"pace_min_per_km":7.31,"name":"Morning Run"},{"date":"2025-11-25","distance_km":5.14,"duration_seconds":2277,"pace_min_per_km":7.39,"name":"Morning Run"},{"date":"2025-11-26","distance_km":5.55,"duration_seconds":2720,"pace_min_per_km":8.17,"name":"Morning Run"},{"date":"2025-11-30","distance_km":5.32,"duration_seconds":2317,"pace_min_per_km":7.26,"name":"Morning Run"},{"date":"2025-12-02","distance_km":5.61,"duration_seconds":2494,"pace_min_per_km":7.42,"name":"Morning Run"},{"date":"2025-12-03","distance_km":5.3,"duration_seconds":2432,"pace_min_per_km":7.65,"name":"Morning Run"},{"date":"2025-12-04","distance_km":5.47,"duration_seconds":2555,"pace_min_per_km":7.78,"name":"Morning Run"},{"date":"2025-12-09","distance_km":5.44,"duration_seconds":2403,"pace_min_per_km":7.36,"name":"Morning Run"},{"date":"2025-12-11","distance_km":5.2,"duration_seconds":2480,"pace_min_per_km":7.95,"name":"Morning Run"},{"date":"2025-12-13","distance_km":3.29,"duration_seconds":1534,"pace_min_per_km":7.76,"name":"Afternoon Run"},{"date":"2025-12-15","distance_km":5.24,"duration_seconds":2423,"pace_min_per_km":7.7,"name":"Morning Run"},{"date":"2025-12-16","distance_km":5.42,"duration_seconds":2421,"pace_min_per_km":7.44,"name":"Morning Run"},{"date":"2025-12-17","distance_km":5.4,"duration_seconds":2561,"pace_min_per_km":7.91,"name":"Morning Run"},{"date":"2025-12-18","distance_km":5.44,"duration_seconds":2284,"pace_min_per_km":7.0,"name":"Morning Run"},{"date":"2025-12-21","distance_km":5.34,"duration_seconds":2380,"pace_min_per_km":7.42,"name":"Morning Run"},{"date":"2025-12-22","distance_km":5.37,"duration_seconds":2540,"pace_min_per_km":7.89,"name":"Morning Run"},{"date":"2025-12-23","distance_km":5.08,"duration_seconds":2501,"pace_min_per_km":8.2,"name":"Morning Run"},{"date":"2026-01-15","distance_km":3.41,"duration_seconds":1681,"pace_min_per_km":8.22,"name":"Morning Run"},{"date":"2026-01-20","distance_km":5.32,"duration_seconds":2454,"pace_min_per_km":7.69,"name":"Morning Run"},{"date":"2026-01-22","distance_km":5.32,"duration_seconds":2517,"pace_min_per_km":7.89,"name":"Morning Run"},{"date":"2026-01-23","distance_km":5.83,"duration_seconds":2728,"pace_min_per_km":7.8,"name":"Morning Run"},{"date":"2026-01-27","distance_km":5.25,"duration_seconds":2453,"pace_min_per_km":7.79,"name":"Morning Run"},{"date":"2026-01-28","distance_km":5.27,"duration_seconds":2592,"pace_min_per_km":8.19,"name":"Morning Run"},{"date":"2026-01-30","distance_km":5.18,"duration_seconds":2490,"pace_min_per_km":8.01,"name":"Morning Run"},{"date":"2026-02-03","distance_km":5.23,"duration_seconds":2522,"pace_min_per_km":8.04,"name":"Morning Run"},{"date":"2026-02-05","distance_km":5.18,"duration_seconds":2489,"pace_min_per_km":8.01,"name":"Morning Run"},{"date":"2026-02-09","distance_km":5.21,"duration_seconds":2536,"pace_min_per_km":8.11,"name":"Morning Run"},{"date":"2026-02-10","distance_km":5.24,"duration_seconds":2394,"pace_min_per_km":7.61,"name":"Morning Run"},{"date":"2026-02-11","distance_km":5.22,"duration_seconds":2576,"pace_min_per_km":8.23,"name":"Morning Run"},{"date":"2026-02-16","distance_km":5.39,"duration_seconds":2782,"pace_min_per_km":8.6,"name":"Morning Run"},{"date":"2026-02-17","distance_km":5.33,"duration_seconds":2484,"pace_min_per_km":7.77,"name":"Morning Run"},{"date":"2026-02-18","distance_km":5.22,"duration_seconds":2491,"pace_min_per_km":7.96,"name":"Morning Run"},{"date":"2026-02-19","distance_km":5.28,"duration_seconds":2613,"pace_min_per_km":8.25,"name":"Morning Run"},{"date":"2026-02-20","distance_km":5.31,"duration_seconds":2529,"pace_min_per_km":7.93,"name":"Morning Run"},{"date":"2026-02-24","distance_km":5.31,"duration_seconds":2424,"pace_min_per_km":7.6,"name":"Morning Run"},{"date":"2026-02-25","distance_km":5.37,"duration_seconds":2447,"pace_min_per_km":7.59,"name":"Morning Run"},{"date":"2026-03-03","distance_km":5.25,"duration_seconds":2444,"pace_min_per_km":7.76,"name":"Morning Run"},{"date":"2026-03-04","distance_km":5.32,"duration_seconds":2464,"pace_min_per_km":7.72,"name":"Morning Run"},{"date":"2026-03-05","distance_km":5.23,"duration_seconds":2467,"pace_min_per_km":7.86,"name":"Morning Run"},{"date":"2026-03-09","distance_km":5.24,"duration_seconds":2446,"pace_min_per_km":7.78,"name":"Morning Run"},{"date":"2026-03-10","distance_km":5.27,"duration_seconds":2441,"pace_min_per_km":7.72,"name":"Morning Run"},{"date":"2026-03-13","distance_km":5.26,"duration_seconds":2366,"pace_min_per_km":7.5,"name":"Morning Run"},{"date":"2026-03-17","distance_km":5.35,"duration_seconds":2607,"pace_min_per_km":8.12,"name":"Morning Run"},{"date":"2026-03-18","distance_km":5.24,"duration_seconds":2438,"pace_min_per_km":7.75,"name":"Morning Run"},{"date":"2026-03-19","distance_km":5.28,"duration_seconds":2466,"pace_min_per_km":7.79,"name":"Morning Run"},{"date":"2026-03-20","distance_km":5.19,"duration_seconds":2347,"pace_min_per_km":7.53,"name":"Morning Run"},{"date":"2026-03-23","distance_km":5.23,"duration_seconds":2373,"pace_min_per_km":7.56,"name":"Morning Run"},{"date":"2026-03-24","distance_km":5.3,"duration_seconds":2434,"pace_min_per_km":7.65,"name":"Morning Run"},{"date":"2026-04-04","distance_km":2.0,"duration_seconds":1202,"pace_min_per_km":10.02,"name":"Test run"},{"date":"2026-04-06","distance_km":3.47,"duration_seconds":1684,"pace_min_per_km":8.09,"name":"Morning Run"},{"date":"2026-04-07","distance_km":5.31,"duration_seconds":2437,"pace_min_per_km":7.65,"name":"Morning Run"},{"date":"2026-04-10","distance_km":5.26,"duration_seconds":2497,"pace_min_per_km":7.92,"name":"Morning Run"},{"date":"2026-04-13","distance_km":5.26,"duration_seconds":2384,"pace_min_per_km":7.55,"name":"Morning Run"},{"date":"2026-04-14","distance_km":5.28,"duration_seconds":2385,"pace_min_per_km":7.52,"name":"Morning Run"},{"date":"2026-04-15","distance_km":5.32,"duration_seconds":2456,"pace_min_per_km":7.69,"name":"Morning Run"},{"date":"2026-04-17","distance_km":5.31,"duration_seconds":2462,"pace_min_per_km":7.73,"name":"Morning Run"},{"date":"2026-04-21","distance_km":5.33,"duration_seconds":2604,"pace_min_per_km":8.14,"name":"Morning Run"},{"date":"2026-04-25","distance_km":5.19,"duration_seconds":2441,"pace_min_per_km":7.84,"name":"Morning Run"},{"date":"2026-04-30","distance_km":5.3,"duration_seconds":2490,"pace_min_per_km":7.83,"name":"Morning Run"},{"date":"2026-05-01","distance_km":5.28,"duration_seconds":2439,"pace_min_per_km":7.7,"name":"Morning Run"},{"date":"2026-05-08","distance_km":5.2,"duration_seconds":2400,"pace_min_per_km":7.69,"name":"Morning Run"},{"date":"2026-05-08","distance_km":1.61,"duration_seconds":748,"pace_min_per_km":7.74,"name":"Morning Run"},{"date":"2026-06-08","distance_km":3.37,"duration_seconds":1838,"pace_min_per_km":9.08,"name":"Morning Run"},{"date":"2026-06-15","distance_km":3.29,"duration_seconds":1602,"pace_min_per_km":8.13,"name":"Morning Run"},{"date":"2026-06-17","distance_km":3.42,"duration_seconds":1626,"pace_min_per_km":7.94,"name":"Morning Run"},{"date":"2026-06-18","distance_km":3.55,"duration_seconds":1597,"pace_min_per_km":7.49,"name":"Morning Run"},{"date":"2026-06-19","distance_km":3.42,"duration_seconds":1566,"pace_min_per_km":7.63,"name":"Morning Run"},{"date":"2026-06-22","distance_km":4.03,"duration_seconds":1804,"pace_min_per_km":7.46,"name":"Morning Run"},{"date":"2026-06-23","distance_km":3.98,"duration_seconds":1914,"pace_min_per_km":8.01,"name":"Morning Run"},{"date":"2026-06-24","distance_km":4.13,"duration_seconds":1897,"pace_min_per_km":7.65,"name":"Morning Run"},{"date":"2026-06-29","distance_km":5.2,"duration_seconds":2640,"pace_min_per_km":8.46,"name":"Morning Run"},{"date":"2026-06-29","distance_km":4.83,"duration_seconds":2101,"pace_min_per_km":7.25,"name":"Morning Run"},{"date":"2026-06-30","distance_km":5.83,"duration_seconds":2495,"pace_min_per_km":7.14,"name":"Morning Run"},{"date":"2026-07-01","distance_km":3.32,"duration_seconds":1491,"pace_min_per_km":7.49,"name":"Morning Run"},{"date":"2026-07-02","distance_km":3.54,"duration_seconds":1579,"pace_min_per_km":7.44,"name":"Morning Run"},{"date":"2026-07-19","distance_km":4.57,"duration_seconds":2102,"pace_min_per_km":7.66,"name":"Morning Run"},{"date":"2026-07-19","distance_km":0.45,"duration_seconds":199,"pace_min_per_km":7.44,"name":"Morning Run"},{"date":"2026-07-20","distance_km":4.67,"duration_seconds":2123,"pace_min_per_km":7.58,"name":"Morning Run"},{"date":"2026-07-21","distance_km":4.06,"duration_seconds":1781,"pace_min_per_km":7.32,"name":"Morning Run"},{"date":"2026-07-22","distance_km":4.28,"duration_seconds":1849,"pace_min_per_km":7.21,"name":"Morning Run"},{"date":"2026-07-24","distance_km":5.1,"duration_seconds":2400,"pace_min_per_km":7.84,"name":"Morning Run"},{"date":"2026-07-24","distance_km":1.61,"duration_seconds":751,"pace_min_per_km":7.77,"name":"Morning Run"},{"date":"2026-07-27","distance_km":4.72,"duration_seconds":2157,"pace_min_per_km":7.61,"name":"Morning Run"},{"date":"2026-07-28","distance_km":5.31,"duration_seconds":2406,"pace_min_per_km":7.55,"name":"Morning Run"},{"date":"2026-07-29","distance_km":5.17,"duration_seconds":2428,"pace_min_per_km":7.83,"name":"Morning Run"},{"date":"2026-07-30","distance_km":1.61,"duration_seconds":736,"pace_min_per_km":7.62,"name":"Morning Run"},{"date":"2026-07-30","distance_km":5.0,"duration_seconds":2400,"pace_min_per_km":8.0,"name":"Morning Run"},{"date":"2026-08-03","distance_km":5.28,"duration_seconds":2449,"pace_min_per_km":7.73,"name":"Morning Run"},{"date":"2026-08-05","distance_km":4.83,"duration_seconds":2167,"pace_min_per_km":7.48,"name":"Morning Run"},{"date":"2026-08-05","distance_km":5.0,"duration_seconds":2400,"pace_min_per_km":8.0,"name":"Morning Run"},{"date":"2026-08-06","distance_km":5.44,"duration_seconds":2451,"pace_min_per_km":7.51,"name":"Morning Run"},{"date":"2026-08-07","distance_km":5.3,"duration_seconds":2447,"pace_min_per_km":7.69,"name":"Morning Run"},{"date":"2026-08-11","distance_km":5.33,"duration_seconds":2406,"pace_min_per_km":7.52,"name":"Morning Run"},{"date":"2026-08-12","distance_km":5.0,"duration_seconds":2400,"pace_min_per_km":8.0,"name":"Morning Run"},{"date":"2026-08-12","distance_km":3.22,"duration_seconds":1449,"pace_min_per_km":7.5,"name":"Morning Run"},{"date":"2026-08-14","distance_km":5.25,"duration_seconds":2433,"pace_min_per_km":7.73,"name":"Morning Run"},{"date":"2026-08-18","distance_km":5.38,"duration_seconds":2177,"pace_min_per_km":6.75,"name":"Morning Run"},{"date":"2026-08-21","distance_km":5.25,"duration_seconds":2384,"pace_min_per_km":7.56,"name":"Morning Run"},{"date":"2026-08-24","distance_km":5.24,"duration_seconds":2509,"pace_min_per_km":7.98,"name":"Morning Run"},{"date":"2026-08-25","distance_km":5.27,"duration_seconds":2451,"pace_min_per_km":7.76,"name":"Morning Run"}];</script>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>🌊 <span>Christine</span>'s Running Dashboard</h1>
+    <p id="header-subtitle">Loading data…</p>
+  </div>
+  <div class="header-stats">
+    <div class="stat">
+      <div class="value" id="stat-runs">—</div>
+      <div class="label">runs this month</div>
+    </div>
+    <div class="stat">
+      <div class="value" id="stat-km">—</div>
+      <div class="label">km this month</div>
+    </div>
+    <div class="stat">
+      <div class="value" id="stat-pace">—</div>
+      <div class="label">avg pace (min/km)</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Chart -->
+  <div class="card">
+    <h2>Monthly Distance (km) — Last 12 Months</h2>
+    <div class="chart-wrap">
+      <canvas id="monthlyChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Streak -->
+  <div class="card">
+    <h2>Streak Tracker · 3+ runs/week</h2>
+    <div class="streak-grid">
+      <div class="streak-item">
+        <div class="s-value" id="streak-current">—</div>
+        <div class="s-label">Current streak (weeks)</div>
+      </div>
+      <div class="streak-item">
+        <div class="s-value" id="streak-longest">—</div>
+        <div class="s-label">Longest streak ever</div>
+      </div>
+    </div>
+    <div class="flame-row" id="flame-row"></div>
+    <div class="flame-label" id="flame-label"></div>
+  </div>
+
+  <!-- Recent Runs -->
+  <div class="card">
+    <h2>Recent Runs</h2>
+    <div id="table-wrap"></div>
+  </div>
+</main>
+
+<script>
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+function fmtPace(minPerKm) {
+  if (!minPerKm || minPerKm <= 0) return '—';
+  const m = Math.floor(minPerKm);
+  const s = Math.round((minPerKm - m) * 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function fmtDate(iso) {
+  const [y, mo, d] = iso.split('-');
+  return new Date(+y, +mo - 1, +d).toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'short', year: 'numeric'
+  });
+}
+
+function monthKey(iso) { return iso.slice(0, 7); } // "YYYY-MM"
+
+function monthLabel(key) {
+  const [y, m] = key.split('-');
+  return new Date(+y, +m - 1, 1).toLocaleDateString('en-GB', {
+    month: 'short', year: 'numeric'
+  });
+}
+
+// Monday-based ISO week string "YYYY-Www"
+function isoWeek(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  const tmp = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const day = tmp.getUTCDay() || 7;
+  tmp.setUTCDate(tmp.getUTCDate() + 4 - day);
+  const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+  const week = Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+  return `${tmp.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
+}
+
+// ── Main ─────────────────────────────────────────────────────────────────────
+
+function loadData() {
+  if (window.__RUNS__ && window.__RUNS__.length > 0) {
+    renderDashboard(window.__RUNS__);
+    return;
+  }
+  fetch('https://storage.googleapis.com/christine-dev-running-dashboard/runs.json')
+    .then(r => {
+      if (!r.ok) throw new Error('Could not load runs.json from GCS');
+      return r.json();
+    })
+    .then(runs => renderDashboard(runs))
+    .catch(err => {
+      document.getElementById('header-subtitle').textContent = 'Error loading data.';
+      console.error(err);
+      const wrap = document.getElementById('table-wrap');
+      wrap.innerHTML = `<p class="empty">Could not load runs.json from GCS.<br>
+        Make sure you're serving the file via a local server:<br>
+        <code>python -m http.server 8080</code></p>`;
+    });
+}
+
+function renderDashboard(runs) {
+    if (!Array.isArray(runs) || runs.length === 0) {
+      document.getElementById('header-subtitle').textContent =
+        'No data yet — runs will appear automatically after your next Strava activity.';
+      showEmptyTable();
+      return;
+    }
+
+    runs.sort((a, b) => a.date.localeCompare(b.date));
+
+    // ── Current month stats ───────────────────────────────────────────────
+    const todayKey = new Date().toISOString().slice(0, 7);
+    const thisMonth = runs.filter(r => r.date.startsWith(todayKey));
+    const monthKm = thisMonth.reduce((s, r) => s + r.distance_km, 0);
+    const avgPace = thisMonth.length
+      ? thisMonth.reduce((s, r) => s + r.pace_min_per_km, 0) / thisMonth.length
+      : 0;
+
+    document.getElementById('stat-runs').textContent = thisMonth.length;
+    document.getElementById('stat-km').textContent = monthKm.toFixed(1);
+    document.getElementById('stat-pace').textContent = fmtPace(avgPace);
+
+    const newest = runs[runs.length - 1].date;
+    const oldest = runs[0].date;
+    document.getElementById('header-subtitle').textContent =
+      `${runs.length} runs · ${fmtDate(oldest)} – ${fmtDate(newest)}`;
+
+    // ── Build last-12-months array ────────────────────────────────────────
+    const months = [];
+    const now = new Date();
+    for (let i = 11; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+    }
+
+    const kmByMonth = {};
+    runs.forEach(r => { kmByMonth[monthKey(r.date)] = (kmByMonth[monthKey(r.date)] || 0) + r.distance_km; });
+
+    const labels  = months.map(monthLabel);
+    const data    = months.map(m => +((kmByMonth[m] || 0).toFixed(1)));
+    const current = months[months.length - 1];
+
+    const bgColors = months.map(m => m === current ? '#ff6b4a' : '#1a4a6e');
+    const hoverBg  = months.map(m => m === current ? '#cc4f32' : '#245a85');
+
+    // historical avg (all months with data, excluding current)
+    const historical = months.slice(0, 11).map(m => kmByMonth[m] || 0).filter(v => v > 0);
+    const avg = historical.length ? historical.reduce((a, b) => a + b, 0) / historical.length : 0;
+
+    // ── Chart ─────────────────────────────────────────────────────────────
+    const ctx = document.getElementById('monthlyChart').getContext('2d');
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Distance (km)',
+            data,
+            backgroundColor: bgColors,
+            hoverBackgroundColor: hoverBg,
+            borderRadius: 6,
+            borderSkipped: false,
+          },
+          avg > 0 ? {
+            label: `Hist. avg ${avg.toFixed(1)} km`,
+            data: Array(12).fill(+avg.toFixed(1)),
+            type: 'line',
+            borderColor: '#3dd6c8',
+            borderDash: [6, 4],
+            borderWidth: 2,
+            pointRadius: 0,
+            fill: false,
+            tension: 0,
+          } : null,
+        ].filter(Boolean),
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            labels: { color: '#8fa3b8', font: { size: 12 } }
+          },
+          tooltip: {
+            callbacks: {
+              label: ctx => ` ${ctx.parsed.y} km`,
+            }
+          },
+          datalabels: false,
+        },
+        scales: {
+          x: {
+            grid: { color: '#1e3250' },
+            ticks: { color: '#8fa3b8', font: { size: 11 } },
+          },
+          y: {
+            grid: { color: '#1e3250' },
+            ticks: {
+              color: '#8fa3b8',
+              font: { size: 11 },
+              callback: v => `${v} km`,
+            },
+            beginAtZero: true,
+          },
+        },
+      },
+      plugins: [{
+        // draw bar labels
+        id: 'barLabels',
+        afterDatasetsDraw(chart) {
+          const { ctx: c } = chart;
+          chart.data.datasets.forEach((ds, di) => {
+            if (ds.type === 'line') return;
+            const meta = chart.getDatasetMeta(di);
+            meta.data.forEach((bar, i) => {
+              const val = ds.data[i];
+              if (!val) return;
+              c.save();
+              c.fillStyle = '#e8edf3';
+              c.font = 'bold 11px sans-serif';
+              c.textAlign = 'center';
+              c.fillText(`${val}`, bar.x, bar.y - 6);
+              c.restore();
+            });
+          });
+        }
+      }],
+    });
+
+    // ── Streak ────────────────────────────────────────────────────────────
+    // Build set of weeks that have 3+ runs
+    const weekCounts = {};
+    runs.forEach(r => {
+      const w = isoWeek(r.date);
+      weekCounts[w] = (weekCounts[w] || 0) + 1;
+    });
+
+    const qualifiedWeeks = new Set(Object.keys(weekCounts).filter(w => weekCounts[w] >= 3));
+
+    // Generate all weeks in data range
+    function nextWeek(wk) {
+      // advance by 7 days from Monday of that week
+      const [y, wn] = wk.split('-W').map(Number);
+      const jan4 = new Date(Date.UTC(y, 0, 4));
+      const monday = new Date(jan4);
+      monday.setUTCDate(jan4.getUTCDate() - ((jan4.getUTCDay() || 7) - 1) + (wn - 1) * 7);
+      monday.setUTCDate(monday.getUTCDate() + 7);
+      return isoWeek(monday.toISOString().slice(0, 10));
+    }
+
+    const allWeeks = Array.from(qualifiedWeeks).sort();
+    let longest = 0, curLen = 0, prev = null;
+    const weekList = allWeeks; // already sorted
+
+    // actually iterate ALL weeks in span, not just qualified
+    if (runs.length > 0) {
+      const firstWeek = isoWeek(runs[0].date);
+      const todayWeek = isoWeek(new Date().toISOString().slice(0, 10));
+
+      let w = firstWeek;
+      curLen = 0; longest = 0; let tempLen = 0;
+      while (w <= todayWeek) {
+        if (qualifiedWeeks.has(w)) {
+          tempLen++;
+          if (tempLen > longest) longest = tempLen;
+        } else {
+          tempLen = 0;
+        }
+        if (w === todayWeek) break;
+        w = nextWeek(w);
+      }
+
+      // current streak: walk back from this week
+      curLen = 0;
+      w = todayWeek;
+      // allow current week to be "in progress" — if it has any runs count it
+      const thisWeek = isoWeek(new Date().toISOString().slice(0, 10));
+      // go backwards
+      let checkWeek = thisWeek;
+      // helper: previous week
+      function prevWeek(wk) {
+        const [y, wn] = wk.split('-W').map(Number);
+        const jan4 = new Date(Date.UTC(y, 0, 4));
+        const monday = new Date(jan4);
+        monday.setUTCDate(jan4.getUTCDate() - ((jan4.getUTCDay() || 7) - 1) + (wn - 1) * 7);
+        monday.setUTCDate(monday.getUTCDate() - 7);
+        return isoWeek(monday.toISOString().slice(0, 10));
+      }
+      // current week: count it if it has >=1 run (in-progress)
+      let cur = checkWeek;
+      if (weekCounts[cur] >= 1) { curLen++; cur = prevWeek(cur); }
+      while (qualifiedWeeks.has(cur)) { curLen++; cur = prevWeek(cur); }
+    }
+
+    document.getElementById('streak-current').textContent = curLen;
+    document.getElementById('streak-longest').textContent = longest;
+
+    const flames = '🔥'.repeat(Math.min(curLen, 20));
+    document.getElementById('flame-row').textContent = flames || '—';
+    document.getElementById('flame-label').textContent =
+      curLen > 0 ? `${curLen} week${curLen !== 1 ? 's' : ''} on fire` : 'No active streak';
+
+    // ── Recent runs table ─────────────────────────────────────────────────
+    const recent = runs.slice(-10).reverse();
+    const wrap = document.getElementById('table-wrap');
+    if (recent.length === 0) { showEmptyTable(); return; }
+
+    wrap.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Distance</th>
+            <th>Duration</th>
+            <th>Pace</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${recent.map(r => {
+            const dur = r.duration_seconds;
+            const h = Math.floor(dur / 3600);
+            const m = Math.floor((dur % 3600) / 60);
+            const s = dur % 60;
+            const durStr = h > 0
+              ? `${h}h ${m}m`
+              : `${m}m ${String(s).padStart(2,'0')}s`;
+            return `
+              <tr>
+                <td>${fmtDate(r.date)}</td>
+                <td class="dist-val">${r.distance_km.toFixed(2)} km</td>
+                <td>${durStr}</td>
+                <td><span class="pace-pill">${fmtPace(r.pace_min_per_km)} /km</span></td>
+              </tr>`;
+          }).join('')}
+        </tbody>
+      </table>`;
+}
+
+function showEmptyTable() {
+  document.getElementById('table-wrap').innerHTML =
+    '<p class="empty">No runs yet. Runs will appear automatically after your next Strava activity.</p>';
+}
+
+loadData();
+</script>
+
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js").then(
+        reg => console.log("SW registered:", reg.scope),
+        err => console.warn("SW registration failed:", err)
+      );
+    });
+  }
+</script>
+</body>
+</html>
