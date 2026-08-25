@@ -196,7 +196,7 @@
 
 <header>
   <div class="header-left">
-    <h1>🌊 <span>Christine</span>'s Running Dashboard</h1>
+    <h1>🌊 <span>Christine</span>'s Running Dashboard v2</h1>
     <p id="header-subtitle">Loading data…</p>
   </div>
   <div class="header-stats">
@@ -292,7 +292,7 @@ function loadData() {
     renderDashboard(window.__RUNS__);
     return;
   }
-  fetch('https://storage.googleapis.com/christine-dev-running-dashboard/runs.json')
+  fetch('https://storage.googleapis.com/christine-dev2-running-dashboard/runs.json')
     .then(r => {
       if (!r.ok) throw new Error('Could not load runs.json from GCS');
       return r.json();
